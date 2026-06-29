@@ -1,0 +1,13 @@
+[build]
+  functions = "netlify/functions"
+  publish = "."
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/analytics"
+  to = "/.netlify/functions/get-analytics"
+  status = 200
+  force = true
+  query = {days = ":days"}

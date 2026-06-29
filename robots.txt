@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://samir-gamal.netlify.app/sitemap.xml
