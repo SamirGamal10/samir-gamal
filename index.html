@@ -1016,50 +1016,19 @@ body.rtl .sec-line{margin-right:0}
 
         <!-- ANALYTICS -->
         <div class="admin-section" id="tab-analytics">
-          <!-- GOOGLE ANALYTICS (REAL DATA) -->
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
-            <div class="an-section-title" style="margin:0">🌐 Google Analytics — Real Visitor Data</div>
-            <div style="display:flex;align-items:center;gap:8px">
-              <select id="ga-range-select" onchange="loadGAData()" style="background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:0.75rem;color:var(--text2);font-family:Inter,sans-serif;cursor:pointer">
-                <option value="7">Last 7 days</option>
-                <option value="30">Last 30 days</option>
-                <option value="90" selected>Last 90 days</option>
-                <option value="365">Last 365 days (all available)</option>
-              </select>
-              <button onclick="loadGAData()" id="ga-refresh-btn" style="background:rgba(0,212,170,0.1);border:1px solid rgba(0,212,170,0.3);color:var(--accent3);border-radius:8px;padding:6px 14px;font-size:0.75rem;cursor:pointer;font-family:Inter,sans-serif">🔄 Refresh</button>
+          <!-- GOOGLE ANALYTICS INFO (static hosting — no server function available) -->
+          <div style="background:rgba(79,142,247,0.06);border:1px solid var(--border2);border-radius:14px;padding:18px 20px;margin-bottom:1.5rem">
+            <div class="an-section-title" style="margin:0 0 8px 0">🌐 Google Analytics</div>
+            <div style="font-size:0.82rem;color:var(--text2);line-height:1.6;margin-bottom:10px">
+              This site is hosted on GitHub Pages (static hosting), which can't run server-side
+              code — so live Google Analytics data can't be fetched directly inside this admin
+              panel. Your tracking tag is still active and collecting real visitor data; view it
+              anytime in your Google Analytics dashboard.
             </div>
-          </div>
-          <div id="ga-status" style="font-size:0.78rem;color:var(--text3);margin-bottom:1rem">Click Refresh to load live data from Google Analytics.</div>
-          <div id="ga-content" style="display:none">
-            <div class="an-grid">
-              <div class="an-card"><div class="an-card-icon">👥</div><div class="an-card-val" id="ga-users">0</div><div class="an-card-label">Active Users (7d)</div></div>
-              <div class="an-card"><div class="an-card-icon">🔄</div><div class="an-card-val" id="ga-sessions">0</div><div class="an-card-label">Sessions (7d)</div></div>
-              <div class="an-card"><div class="an-card-icon">📄</div><div class="an-card-val" id="ga-pageviews">0</div><div class="an-card-label">Page Views (7d)</div></div>
-              <div class="an-card"><div class="an-card-icon">⏱️</div><div class="an-card-val" id="ga-duration">0s</div><div class="an-card-label">Avg. Duration</div></div>
-              <div class="an-card"><div class="an-card-icon">📉</div><div class="an-card-val" id="ga-bounce">0%</div><div class="an-card-label">Bounce Rate</div></div>
-              <div class="an-card"><div class="an-card-icon">✨</div><div class="an-card-val" id="ga-newusers">0</div><div class="an-card-label">New Users</div></div>
-            </div>
-
-            <div class="an-chart-wrap">
-              <div class="an-chart-title" id="ga-chart-title">📈 Real Visits (Google Analytics)</div>
-              <canvas id="ga-chart" class="an-canvas"></canvas>
-            </div>
-
-            <div class="an-row">
-              <div>
-                <div class="an-section-title">🌍 Top Countries</div>
-                <div id="ga-countries-bars"></div>
-              </div>
-              <div>
-                <div class="an-section-title">📱 Device Breakdown</div>
-                <div id="ga-devices-bars"></div>
-              </div>
-            </div>
-
-            <div class="an-section-title">📃 Top Pages</div>
-            <div id="ga-pages-list" style="margin-bottom:1rem"></div>
-
-            <div style="font-size:0.7rem;color:var(--text3);margin-top:0.5rem" id="ga-fetched-at"></div>
+            <a href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer"
+               style="display:inline-flex;align-items:center;gap:7px;background:rgba(79,142,247,0.12);border:1px solid rgba(79,142,247,0.35);color:var(--accent);border-radius:8px;padding:8px 16px;font-size:0.78rem;font-weight:600;text-decoration:none">
+              📊 Open Google Analytics Dashboard
+            </a>
           </div>
 
           <hr class="admin-divider">
@@ -1100,7 +1069,7 @@ body.rtl .sec-line{margin-right:0}
           <!-- EXPORT + RESET -->
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:0.5rem">
             <button onclick="exportAnalyticsExcel()" style="display:flex;align-items:center;gap:7px;background:rgba(0,180,80,0.1);border:1px solid rgba(0,180,80,0.3);color:#00b450;border-radius:8px;padding:8px 18px;font-size:0.78rem;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;transition:all 0.2s">
-              📥 Export Full History (Excel)
+              📥 Export Local Stats (Excel)
             </button>
             <button class="an-reset-btn" onclick="resetAnalytics()" style="margin-top:0">🗑️ Reset Analytics</button>
           </div>
@@ -2808,231 +2777,14 @@ function savePhotos() {
 // ============================================================
 // GOOGLE ANALYTICS — LIVE DATA (via Netlify Function)
 // ============================================================
-let lastGAData = null;
-
-async function loadGAData() {
-  const statusEl = document.getElementById('ga-status');
-  const contentEl = document.getElementById('ga-content');
-  const btn = document.getElementById('ga-refresh-btn');
-  const rangeSel = document.getElementById('ga-range-select');
-  const days = rangeSel ? rangeSel.value : '7';
-
-  statusEl.textContent = '⏳ Loading live data from Google Analytics...';
-  statusEl.style.color = 'var(--accent)';
-  btn.disabled = true;
-
-  try {
-    const res = await fetch(`/api/analytics?days=${days}`);
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      throw new Error(errData.error || `Request failed (${res.status})`);
-    }
-    const data = await res.json();
-    lastGAData = data;
-    renderGAData(data);
-    statusEl.textContent = '✅ Live data loaded successfully.';
-    statusEl.style.color = 'var(--accent3)';
-    contentEl.style.display = 'block';
-  } catch (err) {
-    console.error('GA load error:', err);
-    statusEl.textContent = '❌ ' + (err.message || 'Failed to load Google Analytics data. Make sure the site is deployed on Netlify with GA credentials configured.');
-    statusEl.style.color = '#ef4444';
-    contentEl.style.display = 'none';
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-function gaMetricValue(report, metricIndex) {
-  try {
-    return report.rows && report.rows[0] ? report.rows[0].metricValues[metricIndex].value : '0';
-  } catch (e) { return '0'; }
-}
-
-function renderGAData(data) {
-  const { daily, summary, topPages, countries, devices, fetchedAt, days } = data;
-
-  const chartTitleEl = document.getElementById('ga-chart-title');
-  if (chartTitleEl) chartTitleEl.textContent = `📈 Real Visits — Last ${days || 7} Days (Google Analytics)`;
-
-  // ── Summary cards ──
-  const users    = parseInt(gaMetricValue(summary, 0)) || 0;
-  const sessions = parseInt(gaMetricValue(summary, 1)) || 0;
-  const pageviews= parseInt(gaMetricValue(summary, 2)) || 0;
-  const avgDur   = parseFloat(gaMetricValue(summary, 3)) || 0;
-  const bounce   = parseFloat(gaMetricValue(summary, 4)) || 0;
-  const newUsers = parseInt(gaMetricValue(summary, 5)) || 0;
-
-  document.getElementById('ga-users').textContent = users;
-  document.getElementById('ga-sessions').textContent = sessions;
-  document.getElementById('ga-pageviews').textContent = pageviews;
-  document.getElementById('ga-duration').textContent = Math.round(avgDur) + 's';
-  document.getElementById('ga-bounce').textContent = Math.round(bounce * 100) / 100 + '%';
-  document.getElementById('ga-newusers').textContent = newUsers;
-
-  // ── Daily chart ──
-  drawGAChart(daily);
-
-  // ── Top pages ──
-  const pagesRows = (topPages.rows || []).slice(0, 6);
-  const maxPV = Math.max(1, ...pagesRows.map(r => parseInt(r.metricValues[0].value)));
-  document.getElementById('ga-pages-list').innerHTML = pagesRows.length
-    ? pagesRows.map(r => {
-        const path = r.dimensionValues[0].value;
-        const views = parseInt(r.metricValues[0].value);
-        const pct = Math.round((views / maxPV) * 100);
-        return `<div class="an-bar-wrap">
-          <div class="an-bar-label"><span>${path}</span><span>${views}</span></div>
-          <div class="an-bar-track"><div class="an-bar-fill" style="width:${pct}%"></div></div>
-        </div>`;
-      }).join('')
-    : '<div style="font-size:0.78rem;color:var(--text3)">No page data yet.</div>';
-
-  // ── Countries ──
-  const countryRows = (countries.rows || []).slice(0, 6);
-  const maxC = Math.max(1, ...countryRows.map(r => parseInt(r.metricValues[0].value)));
-  document.getElementById('ga-countries-bars').innerHTML = countryRows.length
-    ? countryRows.map(r => {
-        const name = r.dimensionValues[0].value;
-        const val = parseInt(r.metricValues[0].value);
-        const pct = Math.round((val / maxC) * 100);
-        return `<div class="an-bar-wrap">
-          <div class="an-bar-label"><span>${name}</span><span>${val}</span></div>
-          <div class="an-bar-track"><div class="an-bar-fill" style="width:${pct}%"></div></div>
-        </div>`;
-      }).join('')
-    : '<div style="font-size:0.78rem;color:var(--text3)">No country data yet.</div>';
-
-  // ── Devices ──
-  const deviceRows = devices.rows || [];
-  const maxD = Math.max(1, ...deviceRows.map(r => parseInt(r.metricValues[0].value)));
-  document.getElementById('ga-devices-bars').innerHTML = deviceRows.length
-    ? deviceRows.map(r => {
-        const name = r.dimensionValues[0].value;
-        const val = parseInt(r.metricValues[0].value);
-        const pct = Math.round((val / maxD) * 100);
-        const icon = name === 'mobile' ? '📱' : name === 'desktop' ? '🖥️' : name === 'tablet' ? '📲' : '💻';
-        return `<div class="an-bar-wrap">
-          <div class="an-bar-label"><span>${icon} ${name}</span><span>${val}</span></div>
-          <div class="an-bar-track"><div class="an-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--accent2),var(--accent3))"></div></div>
-        </div>`;
-      }).join('')
-    : '<div style="font-size:0.78rem;color:var(--text3)">No device data yet.</div>';
-
-  // ── Fetched at ──
-  const fa = document.getElementById('ga-fetched-at');
-  if (fa && fetchedAt) {
-    fa.textContent = 'Last updated: ' + new Date(fetchedAt).toLocaleString();
-  }
-}
-
-function drawGAChart(daily) {
-  const canvas = document.getElementById('ga-chart');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.offsetWidth || 300;
-  const H = 160;
-  canvas.width = W * window.devicePixelRatio;
-  canvas.height = H * window.devicePixelRatio;
-  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
-
-  const rows = daily.rows || [];
-  const vals = rows.map(r => parseInt(r.metricValues[0].value) || 0);
-  const labels = rows.map(r => {
-    const d = r.dimensionValues[0].value; // YYYYMMDD
-    return d.slice(6,8) + '/' + d.slice(4,6);
-  });
-  const n = vals.length;
-  const maxV = Math.max(1, ...vals);
-  const pad = { t:10, r:10, b:28, l:32 };
-  const cW = W - pad.l - pad.r;
-  const cH = H - pad.t - pad.b;
-  const bw = n ? cW / n : cW;
-
-  // Scale point/value density down as the range grows so labels never overlap.
-  // Show at most ~10 x-axis labels and ~12 value tags regardless of range length.
-  const labelStep = Math.max(1, Math.ceil(n / 10));
-  const valueStep = Math.max(1, Math.ceil(n / 12));
-  const showDots = n <= 60; // dots get too dense beyond ~60 points
-
-  ctx.clearRect(0, 0, W, H);
-
-  ctx.strokeStyle = 'rgba(0,212,170,0.12)';
-  ctx.lineWidth = 1;
-  [0,0.5,1].forEach(f => {
-    const y = pad.t + cH * (1-f);
-    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l+cW, y); ctx.stroke();
-    if (f > 0) {
-      ctx.fillStyle = 'rgba(139,156,200,0.5)';
-      ctx.font = '9px Inter';
-      ctx.fillText(Math.round(maxV*f), 2, y+3);
-    }
-  });
-
-  if (!vals.length) return;
-
-  const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t+cH);
-  grad.addColorStop(0, 'rgba(0,212,170,0.35)');
-  grad.addColorStop(1, 'rgba(0,212,170,0.02)');
-
-  ctx.beginPath();
-  vals.forEach((v,i) => {
-    const x = pad.l + i*bw + bw/2;
-    const y = pad.t + cH*(1 - v/maxV);
-    i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
-  });
-  const lastX = pad.l + (n-1)*bw + bw/2;
-  const firstX = pad.l + bw/2;
-  ctx.lineTo(lastX, pad.t+cH);
-  ctx.lineTo(firstX, pad.t+cH);
-  ctx.closePath();
-  ctx.fillStyle = grad;
-  ctx.fill();
-
-  ctx.beginPath();
-  vals.forEach((v,i) => {
-    const x = pad.l + i*bw + bw/2;
-    const y = pad.t + cH*(1 - v/maxV);
-    i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
-  });
-  ctx.strokeStyle = '#00d4aa';
-  ctx.lineWidth = 2;
-  ctx.lineJoin = 'round';
-  ctx.stroke();
-
-  vals.forEach((v,i) => {
-    const x = pad.l + i*bw + bw/2;
-    const y = pad.t + cH*(1 - v/maxV);
-
-    if (showDots) {
-      ctx.beginPath();
-      ctx.arc(x, y, 3, 0, Math.PI*2);
-      ctx.fillStyle = '#00d4aa';
-      ctx.fill();
-      ctx.strokeStyle = '#0a0e1a';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-    }
-
-    if (v > 0 && i % valueStep === 0) {
-      ctx.fillStyle = 'rgba(232,234,240,0.8)';
-      ctx.font = 'bold 9px Inter';
-      ctx.textAlign = 'center';
-      ctx.fillText(v, x, y-6);
-    }
-
-    if (i % labelStep === 0 || i === n-1) {
-      ctx.fillStyle = 'rgba(139,156,200,0.7)';
-      ctx.font = '9px Inter';
-      ctx.textAlign = 'center';
-      ctx.fillText(labels[i] || '', x, H-8);
-    }
-  });
-}
 
 
 // ── EXPORT ANALYTICS TO EXCEL ────────────────────────────────
-async function exportAnalyticsExcel() {
+function exportAnalyticsExcel() {
+  // Static hosting (GitHub Pages) has no server function to fetch live
+  // Google Analytics data from, so this export covers local browser stats
+  // only. For the full cross-visitor history, use the Google Analytics
+  // dashboard directly (linked above).
   const an = getAN();
   const avgTime = an.sessions > 0 ? Math.round((an.totalTime||0)/an.sessions) : 0;
   const sec = an.sections || {};
@@ -3044,110 +2796,28 @@ async function exportAnalyticsExcel() {
   const cellNum = v => `<Cell ss:StyleID="num"><Data ss:Type="Number">${esc(String(v))}</Data></Cell>`;
   const headerRow = headers => `<Row>${headers.map(h=>`<Cell ss:StyleID="hdr"><Data ss:Type="String">${esc(h)}</Data></Cell>`).join('')}</Row>`;
 
-  // ── Pull the FULL history (up to 365 days, GA4's practical max) directly
-  //    from Google Analytics, regardless of what's currently shown on screen.
-  //    This makes the export complete from day one of deployment, not just
-  //    whatever range happens to be selected in the dashboard right now.
-  const exportBtn = document.querySelector('[onclick="exportAnalyticsExcel()"]');
-  const originalBtnText = exportBtn ? exportBtn.innerHTML : '';
-  if (exportBtn) { exportBtn.innerHTML = '⏳ Fetching full history...'; exportBtn.disabled = true; }
-
-  let ga = null;
-  try {
-    const res = await fetch('/api/analytics?days=365');
-    if (res.ok) ga = await res.json();
-  } catch (err) {
-    console.error('Export GA fetch error:', err);
-  } finally {
-    if (exportBtn) { exportBtn.innerHTML = originalBtnText; exportBtn.disabled = false; }
-  }
-
   // ════════════════════════════════════════════════════════════
-  // SHEET 1 — Overview (local browser stats + GA summary side by side)
+  // SHEET 1 — Overview (local browser stats)
   // ════════════════════════════════════════════════════════════
-  const gaSummary = ga ? ga.summary : null;
-  const gaUsers     = gaSummary ? (parseInt(gaMetricValue(gaSummary,0))||0) : 'N/A';
-  const gaSessions  = gaSummary ? (parseInt(gaMetricValue(gaSummary,1))||0) : 'N/A';
-  const gaPageviews = gaSummary ? (parseInt(gaMetricValue(gaSummary,2))||0) : 'N/A';
-  const gaAvgDur    = gaSummary ? (Math.round(parseFloat(gaMetricValue(gaSummary,3))||0)) : 'N/A';
-  const gaBounce    = gaSummary ? (Math.round((parseFloat(gaMetricValue(gaSummary,4))||0)*100)/100) : 'N/A';
-  const gaNewUsers  = gaSummary ? (parseInt(gaMetricValue(gaSummary,5))||0) : 'N/A';
-  const rangeLabel  = ga && ga.days ? `${ga.days}` : '365';
-
   const overviewHeaders = [
     'Date',
     'Page Visits (Local)','CV Downloads','Messages','Service Orders','Link Clicks','Avg. Session (Local, min)',
     'num_About','num_Experience','num_Projects','num_Certifications','num_Services','num_Contact',
-    'num_Clicks_LinkedIn','num_Clicks_GitHub','num_Clicks_Kaggle','num_Clicks_WhatsApp',
-    `GA_Active_Users_${rangeLabel}d`, `GA_Sessions_${rangeLabel}d`, `GA_PageViews_${rangeLabel}d`,
-    'GA_AvgDuration_sec', 'GA_BounceRate_%', `GA_NewUsers_${rangeLabel}d`
+    'num_Clicks_LinkedIn','num_Clicks_GitHub','num_Clicks_Kaggle','num_Clicks_WhatsApp'
   ];
   const overviewValues = [
     today,
     an.visits||0, an.cvDownloads||0, an.messages||0, an.orders||0, an.linkClicks||0, avgTime,
     sec.about||0, sec.experience||0, sec.projects||0, sec.certifications||0, sec.services||0, sec.contact||0,
-    lnk.linkedin||0, lnk.github||0, lnk.kaggle||0, lnk.whatsapp||0,
-    gaUsers, gaSessions, gaPageviews, gaAvgDur, gaBounce, gaNewUsers
+    lnk.linkedin||0, lnk.github||0, lnk.kaggle||0, lnk.whatsapp||0
   ];
   const overviewSheet = `<Worksheet ss:Name="Overview"><Table>
     ${headerRow(overviewHeaders)}
-    <Row>${overviewValues.map((v,i)=> i===0 ? cellStr(v) : (v==='N/A' ? cellStr(v) : cellNum(v))).join('')}</Row>
+    <Row>${overviewValues.map((v,i)=> i===0 ? cellStr(v) : cellNum(v)).join('')}</Row>
   </Table></Worksheet>`;
 
   // ════════════════════════════════════════════════════════════
-  // SHEET 2 — GA Daily Visits (full history, every day since deploy)
-  // ════════════════════════════════════════════════════════════
-  let dailyRows = [];
-  if (ga && ga.daily && ga.daily.rows) {
-    dailyRows = ga.daily.rows.map(r => {
-      const d = r.dimensionValues[0].value; // YYYYMMDD
-      const formatted = `${d.slice(6,8)}/${d.slice(4,6)}/${d.slice(0,4)}`;
-      return [formatted, parseInt(r.metricValues[0].value)||0, parseInt(r.metricValues[1].value)||0, parseInt(r.metricValues[2].value)||0, Math.round(parseFloat(r.metricValues[3].value)||0)];
-    });
-  }
-  const dailySheet = `<Worksheet ss:Name="GA Daily Visits"><Table>
-    ${headerRow(['Date','Active Users','Sessions','Page Views','Avg Duration (sec)'])}
-    ${dailyRows.length ? dailyRows.map(r=>`<Row>${cellStr(r[0])}${cellNum(r[1])}${cellNum(r[2])}${cellNum(r[3])}${cellNum(r[4])}</Row>`).join('') : `<Row>${cellStr('No GA data available — check Netlify environment variables are configured')}</Row>`}
-  </Table></Worksheet>`;
-
-  // ════════════════════════════════════════════════════════════
-  // SHEET 3 — GA Top Pages
-  // ════════════════════════════════════════════════════════════
-  let pageRows = [];
-  if (ga && ga.topPages && ga.topPages.rows) {
-    pageRows = ga.topPages.rows.map(r => [r.dimensionValues[0].value, parseInt(r.metricValues[0].value)||0]);
-  }
-  const pagesSheet = `<Worksheet ss:Name="GA Top Pages"><Table>
-    ${headerRow(['Page Path','Views'])}
-    ${pageRows.length ? pageRows.map(r=>`<Row>${cellStr(r[0])}${cellNum(r[1])}</Row>`).join('') : `<Row>${cellStr('No data available')}</Row>`}
-  </Table></Worksheet>`;
-
-  // ════════════════════════════════════════════════════════════
-  // SHEET 4 — GA Countries
-  // ════════════════════════════════════════════════════════════
-  let countryRows = [];
-  if (ga && ga.countries && ga.countries.rows) {
-    countryRows = ga.countries.rows.map(r => [r.dimensionValues[0].value, parseInt(r.metricValues[0].value)||0]);
-  }
-  const countriesSheet = `<Worksheet ss:Name="GA Countries"><Table>
-    ${headerRow(['Country','Active Users'])}
-    ${countryRows.length ? countryRows.map(r=>`<Row>${cellStr(r[0])}${cellNum(r[1])}</Row>`).join('') : `<Row>${cellStr('No data available')}</Row>`}
-  </Table></Worksheet>`;
-
-  // ════════════════════════════════════════════════════════════
-  // SHEET 5 — GA Devices
-  // ════════════════════════════════════════════════════════════
-  let deviceRows = [];
-  if (ga && ga.devices && ga.devices.rows) {
-    deviceRows = ga.devices.rows.map(r => [r.dimensionValues[0].value, parseInt(r.metricValues[0].value)||0]);
-  }
-  const devicesSheet = `<Worksheet ss:Name="GA Devices"><Table>
-    ${headerRow(['Device Category','Active Users'])}
-    ${deviceRows.length ? deviceRows.map(r=>`<Row>${cellStr(r[0])}${cellNum(r[1])}</Row>`).join('') : `<Row>${cellStr('No data available')}</Row>`}
-  </Table></Worksheet>`;
-
-  // ════════════════════════════════════════════════════════════
-  // SHEET 6 — Local Section Views & Link Clicks (this device only)
+  // SHEET 2 — Local Section Views & Link Clicks (this device only)
   // ════════════════════════════════════════════════════════════
   const sectionLabels = {about:'About',experience:'Experience',projects:'Projects',certifications:'Certifications',services:'Services',contact:'Contact'};
   const linkLabels = {linkedin:'LinkedIn',github:'GitHub',kaggle:'Kaggle',whatsapp:'WhatsApp'};
@@ -3178,10 +2848,6 @@ async function exportAnalyticsExcel() {
     </Style>
   </Styles>
   ${overviewSheet}
-  ${dailySheet}
-  ${pagesSheet}
-  ${countriesSheet}
-  ${devicesSheet}
   ${localSheet}
 </Workbook>`;
 
@@ -3189,15 +2855,11 @@ async function exportAnalyticsExcel() {
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement('a');
   a.href     = url;
-  a.download = `samir_analytics_full_${new Date().toISOString().slice(0,10)}.xls`;
+  a.download = `samir_local_analytics_${new Date().toISOString().slice(0,10)}.xls`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-
-  if (!ga) {
-    alert('Note: Could not reach Google Analytics for this export. Make sure the site is deployed on Netlify with GA environment variables configured, then try again.');
-  }
 }
 
 
